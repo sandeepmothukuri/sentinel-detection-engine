@@ -1,6 +1,6 @@
 # sentinel-detection-engine
 
-**Detection-as-code for Microsoft Sentinel and Microsoft Defender XDR** — 18 scheduled analytics rules, 10 hypothesis-driven hunting queries, 4 SOAR playbooks behind explicit safety gates, an L3 triage workbook, generated ATT&CK coverage, a validation ledger that cites real Atomic Red Team tests, and the full L3 SOC workflow documentation to go with them.
+**Detection-as-code for Microsoft Sentinel and Microsoft Defender XDR** — 18 scheduled analytics rules, 10 hypothesis-driven hunting queries, 4 SOAR playbooks behind explicit safety gates, an L3 triage workbook (13 panels), generated ATT&CK coverage, a validation ledger that cites real Atomic Red Team tests, and the full L3 SOC workflow documentation to go with them.
 
 [![validate](https://github.com/sandeepmothukuri/sentinel-detection-engine/actions/workflows/validate.yml/badge.svg)](https://github.com/sandeepmothukuri/sentinel-detection-engine/actions/workflows/validate.yml)
 [![release](https://github.com/sandeepmothukuri/sentinel-detection-engine/actions/workflows/release.yml/badge.svg)](https://github.com/sandeepmothukuri/sentinel-detection-engine/actions/workflows/release.yml)
@@ -16,7 +16,7 @@
 | **Detections** | 18 scheduled analytics rules |
 | **Hunting queries** | 10 hypothesis-driven KQL hunts |
 | **Response automation** | 4 playbooks behind confidence thresholds, allowlists and rollback paths |
-| **Reporting** | L3 triage workbook, generated ATT&CK coverage and static HTML preview |
+| **Reporting** | L3 triage workbook (13 panels), generated ATT&CK coverage and static HTML preview |
 | **ATT&CK coverage** | 37 unique techniques across 12 of the 14 enterprise tactics |
 | **Quality gates** | Automated validation, tests, CI drift checks and secret scanning |
 | **Author** | Sandeep Mothukuri |
@@ -45,6 +45,22 @@ Coverage is generated from rule metadata and validated against the repository's 
 
 Connector and table requirements are documented so a detection cannot silently depend on telemetry that the deployment does not provision.
 
+The counts include detections and hunts. A rule can use several tables.
+
+| Table | Rules |
+|---|---:|
+| `DeviceProcessEvents` | 10 |
+| `SigninLogs` | 5 |
+| `AuditLogs` | 4 |
+| `OfficeActivity` | 3 |
+| `DeviceNetworkEvents` | 3 |
+| `AzureActivity` | 2 |
+| `AzureDiagnostics` | 1 |
+| `DeviceFileEvents` | 1 |
+| `DeviceInfo` | 1 |
+
+![Telemetry flow](docs/images/architecture/02-telemetry-to-detection-flow.png)
+
 ## 8. SOAR
 
 Four Logic App playbooks are constrained by explicit safety gates, allowlists, confidence thresholds and rollback guidance.
@@ -55,7 +71,11 @@ GitHub Actions validates detection content, metadata, KQL structure, mappings, c
 
 ## 10. Testing
 
-The repository includes automated tests and generation checks designed to prevent undocumented drift.
+| Tool | Coverage by [test module](docs/testing.md) |
+|---|---|
+| `pytest` | 207 tests covering rules (28), validator rejection cases (33), validation records (23), backtesting (9), evidence (21), Sigma conversion (7), ARM templates (16), diagrams (15), playbooks (33), workflows (8), requirements (3) and documented counts (11). |
+
+The validator runs 18 checks in 9 families. The [validation ledger](tests/atomics.md) tracks 28 ledger entries across detections and hunts.
 
 ## 11. Validation methodology
 
@@ -67,7 +87,11 @@ Deployment documentation describes required connectors, tables, ARM templates, p
 
 ## 13. Screenshots and diagrams
 
-Repository diagrams document architecture, telemetry flow, hunting workflows and SOAR safety gates.
+The repository contains 22 images in the PNG inventory. These diagrams show how the team develops rules and turns hunting results into detections.
+
+![Rule development](docs/images/detections/01-rule-development-lifecycle.png)
+
+![Hunt workflow](docs/images/hunting/01-hunt-to-detection-workflow.png)
 
 ## 14. Metrics
 
